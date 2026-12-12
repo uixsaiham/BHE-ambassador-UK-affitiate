@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function ReferralBanner(){return <section className="amb-referral-banner"><div><span className="amb-eyebrow">YOUR INTRODUCTION. THEIR FUTURE.</span><h2>Refer Today, Change a Future Tomorrow</h2><p>Help a friend get free, expert guidance for UK higher education.</p></div><Link href="/signup" className="amb-button primary">Introduce a Friend</Link></section>}
