@@ -1,3 +1,4 @@
+import { DEMO_TOKEN, demoAvailable, demoResponse } from "./demo";
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 interface RequestOptions extends RequestInit {
@@ -27,6 +28,17 @@ export function clearAuthToken(): void {
 
 async function request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
   const token = getAuthToken();
+  if (token === DEMO_TOKEN) {
+    if (!demoAvailable()) throw new Error("Demo access is unavailable on this site.");
+    return demoResponse(endpoint, options.method || "GET") as T;
+  }
+  if (demoAvailable() && endpoint === "/auth/login") {
+    const body = JSON.parse(String(options.body || "{}"));
+    if (body.email?.trim().toLowerCase() === "demo@bheuni.example") {
+      if (body.password !== "DemoPortal2026!") throw new Error("Incorrect demo password.");
+      return {access_token: DEMO_TOKEN, token_type: "bearer"} as T;
+    }
+  }
   
   const headers = new Headers(options.headers || {});
   if (token) {
@@ -102,6 +114,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 // the supplied fallback.
 export async function downloadFile(endpoint: string, fallbackName: string): Promise<void> {
   const token = getAuthToken();
+  if (token === DEMO_TOKEN) throw new Error("Downloads are unavailable in the demo preview.");
   const headers = new Headers();
   if (token) headers.set("Authorization", `Bearer ${token}`);
 

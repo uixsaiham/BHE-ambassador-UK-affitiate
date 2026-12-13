@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import PolicyConsentGate from "@/components/PolicyConsentGate";
 import { Icon } from "@/components/portal/PortalUI";
+import { DEMO_TOKEN } from "@/lib/demo";
+import { getAuthToken } from "@/lib/api";
 import "../ambassador.css";
 import "./portal.css";
 const navigation = [
@@ -34,7 +36,7 @@ export default function DashboardLayout({children}:{children:React.ReactNode}) {
       <div className="portal-sidebar-bottom"><div className="portal-help"><Icon name="help" size={22}/><strong>Need a hand?</strong><p>Ask us about referrals or rewards.</p><a href="mailto:ask@bheuni.io">Contact support <Icon name="arrow" size={15}/></a></div><button className="portal-logout" onClick={logout}><Icon name="logout" size={17}/> Sign out</button></div>
     </aside>
     <div className="portal-workspace"><header className="portal-topbar"><div className="portal-topbar-title"><button className="portal-mobile-menu" aria-label={open?"Close navigation":"Open navigation"} aria-expanded={open} aria-controls="portal-navigation" onClick={()=>setOpen(!open)}><Icon name={open?"close":"menu"}/></button><span className="portal-topbar-location"><strong>{title}</strong><span className="portal-topbar-subtitle">BHE Uni Ambassador</span></span></div><div className="portal-account"><button type="button" className="portal-theme-toggle" onClick={toggleTheme} aria-label={dark?"Switch to light mode":"Switch to dark mode"} aria-pressed={dark} title={dark?"Switch to light mode":"Switch to dark mode"}><Icon name={dark?"sun":"moon"} size={17}/></button><span className="portal-account-name">{user.full_name}<small>Ambassador</small></span><Link href="/dashboard/settings" className="portal-avatar" aria-label="Open your profile">{initials}</Link></div></header>
-      <main className="portal-main">{user.suspended&&<div role="alert" className="portal-notice">Your account is suspended. Introductions and sharing are unavailable. <a href="mailto:ask@bheuni.io">Contact our team</a>.</div>}{user.policy?.needs_acceptance?<PolicyConsentGate/>:children}</main>
+      <main className="portal-main">{getAuthToken()===DEMO_TOKEN&&<div className="portal-notice" role="status">Demo portal · Sample data only. Changes and payouts are disabled.</div>}{user.suspended&&<div role="alert" className="portal-notice">Your account is suspended. Introductions and sharing are unavailable. <a href="mailto:ask@bheuni.io">Contact our team</a>.</div>}{user.policy?.needs_acceptance?<PolicyConsentGate/>:children}</main>
       <footer className="portal-footer"><span>© {new Date().getFullYear()} BHE Uni · Boost Education Service Ltd.</span><div><Link href="/rewards-terms-and-conditions">Programme terms</Link><Link href="/privacy-policy">Privacy policy</Link></div></footer>
     </div>
   </div>;
