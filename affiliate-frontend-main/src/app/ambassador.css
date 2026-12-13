@@ -543,25 +543,57 @@ html{scroll-behavior:smooth}body{font-family:var(--font-jakarta),sans-serif}
  .amb-nav-actions{justify-self:end}
 }
 
-/* Quiet ambient movement in the existing hero artwork. */
-@keyframes amb-background-dots{
- from{background-position:0 0}
- to{background-position:24px -24px}
+/* Dots grow on the left, cross the hero, then dissolve and restart. */
+.amb-hero-left-dots{
+ --dot-travel:min(1480px,calc(100vw - 90px));
+ position:absolute;left:-220px;top:30px;width:210px;height:300px;
+ z-index:-1;pointer-events:none;
 }
-@keyframes amb-background-rings{
- 0%,100%{transform:translate3d(0,0,0) scale(1);opacity:1}
- 50%{transform:translate3d(-14px,12px,0) scale(1.035);opacity:.75}
+.amb-hero-left-dots i{
+ position:absolute;left:30%;top:15%;width:8px;height:8px;
+ border-radius:50%;background:#f26b2199;
+ --dot-delay:0s;--dot-rise:-25px;
+}
+.amb-hero-left-dots i:nth-child(2){left:72%;top:34%;width:6px;height:6px;background:#1f24634d;--dot-delay:.65s;--dot-rise:15px}
+.amb-hero-left-dots i:nth-child(3){left:22%;top:58%;width:6px;height:6px;background:#1f246340;--dot-delay:1.3s;--dot-rise:-40px}
+.amb-hero-left-dots i:nth-child(4){left:65%;top:80%;width:10px;height:10px;background:#f26b2180;--dot-delay:1.95s;--dot-rise:-65px}
+.amb-hero-left-dots i:nth-child(5){left:90%;top:60%;width:4px;height:4px;background:#f26b2170;--dot-delay:2.6s;--dot-rise:-10px}
+@keyframes amb-dots-cross{
+ 0%{transform:translate3d(0,0,0) scale(0);opacity:0}
+ 8%{transform:translate3d(0,0,0) scale(1.2);opacity:1}
+ 13%{transform:translate3d(0,0,0) scale(1);opacity:1}
+ 38%{transform:translate3d(calc(var(--dot-travel) * .33),var(--dot-rise),0) scale(1);opacity:.85}
+ 65%{transform:translate3d(calc(var(--dot-travel) * .72),-15px,0) scale(1);opacity:.85}
+ 86%{transform:translate3d(var(--dot-travel),var(--dot-rise),0) scale(.8);opacity:.6}
+ 94%,100%{transform:translate3d(var(--dot-travel),var(--dot-rise),0) scale(0);opacity:0}
 }
 @media(prefers-reduced-motion:no-preference){
- .amb-editorial-hero:after{animation:amb-background-dots 24s linear infinite}
- .amb-editorial-heading:before{animation:amb-background-rings 18s ease-in-out infinite;transform-origin:center}
+ .amb-hero-left-dots i{animation:amb-dots-cross 13s cubic-bezier(.4,0,.2,1) var(--dot-delay) infinite;animation-fill-mode:both}
 }
-@media(max-width:760px) and (prefers-reduced-motion:no-preference){
- .amb-editorial-hero:after{animation-name:amb-background-dots-mobile}
+@media(max-width:1500px){
+ .amb-hero-left-dots{left:-65px;top:120px;width:180px;height:220px;--dot-travel:calc(100vw - 210px)}
 }
-@keyframes amb-background-dots-mobile{
- from{background-position:0 0}
- to{background-position:20px -20px}
+@media(max-width:760px){
+ .amb-hero-left-dots{left:-30px;top:140px;width:100px;height:150px;--dot-travel:calc(100vw - 130px)}
+}
+
+/* A travelling highlight traces the existing ring without filling its centre. */
+.amb-editorial-heading:after{
+ content:"";position:absolute;right:-110px;top:-170px;
+ width:470px;height:470px;border-radius:50%;z-index:-1;pointer-events:none;
+ background:conic-gradient(from 0deg,transparent 0deg 240deg,#a3a9d51a 265deg,#8b93cf80 300deg,#f6a272b3 330deg,#ffbd9480 345deg,transparent 360deg);
+ mask-image:radial-gradient(closest-side,transparent calc(100% - 5px),#000 calc(100% - 2px),#000 calc(100% - 1px),transparent 100%);
+ transform:rotate(-45deg);
+}
+@keyframes amb-ring-highlight{
+ from{transform:rotate(-45deg)}
+ to{transform:rotate(315deg)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .amb-editorial-heading:after{animation:amb-ring-highlight 12s linear infinite}
+}
+@media(max-width:760px){
+ .amb-editorial-heading:after{width:280px;height:280px;right:-140px;top:-100px}
 }
 
 /* Preserve the photo's natural colour, shading chiefly behind the copy. */
